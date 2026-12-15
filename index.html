@@ -34,6 +34,8 @@ button,input,select,textarea{font:inherit}
 input,select,textarea{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 9px;max-width:100%}
 .sc{overflow-x:auto}
 table{border-collapse:collapse;width:100%;min-width:640px}
+input.row-select,input#selectAll{width:18px;height:18px;min-width:18px;accent-color:var(--pr);cursor:pointer;vertical-align:middle}
+#selCount{color:var(--mu);font-size:12px}
 th{background:var(--hd);color:#fff;padding:8px;text-align:start;font-weight:600;white-space:nowrap}
 td{padding:7px 8px;border-bottom:1px solid var(--bd)}
 .ok{color:var(--ok);font-weight:600}.no{color:var(--bad);font-weight:600}
@@ -126,7 +128,7 @@ cars:{t:'السيارات',c:[['plate','رقم اللوحة'],['kind','النو�
 corr:{t:'الإجراءات التصحيحية',c:[['st','المحطة','s',ST],['item','البند / الملاحظة'],['act','الإجراء التصحيحي','t'],['who','المسؤول'],['due','الموعد','d'],['prog','نسبة الإنجاز %','p']]},
 waterstations:{t:'سجل محطات المآخذ والمصارف',c:[['no','م','n'],['region','المنطقة'],['name','اسم المحطة'],['center','المركز'],['district','الحي'],['service','نطاق الخدمة'],['startDate','تاريخ بدء الدخول','d'],['operator','جهة التشغيل'],['design','الطاقة التصميمية (م³/ساعة)','n'],['source','مصدر المأخذ أو المصرف'],['method','طريقة قياس التصرف']]}
 };
-var D={},cur='dash',F={q:'',s:''},M=[],CH=[],QYEAR=new Date().getFullYear();
+var D={},cur='dash',F={q:'',s:''},M=[],CH=[],QYEAR=new Date().getFullYear(),SEL={},VISIBLE_ROWS=[],LAST_DELETED=null;
 try{D=JSON.parse(localStorage.getItem('wdb'))||{}}catch(e){}
 if(!D.stations){D={
 stations:[{code:'PS-01',name:'محطة مياه بورسعيد الرئيسية',gov:'بورسعيد',type:'مياه شرب',cap:250000,status:'تعمل',comps:'6 طلمبات رفع، 3 مرشحات، مولد 1000 ك.ف'},{code:'SS-07',name:'محطة صرف الإسماعيلية',gov:'الإسماعيلية',type:'صرف صحي',cap:90000,status:'تحت الصيانة',comps:'4 طلمبات غاطسة، شبك، لوحة تحكم'},{code:'PS-12',name:'محطة مياه السويس',gov:'السويس',type:'مياه شرب',cap:140000,status:'تعمل',comps:'5 طلمبات، أحواض ترسيب'}],
@@ -155,7 +157,7 @@ function der(t,r){if(t=='lab')r.res=(+r.v>=+r.min&&+r.v<=+r.max)?'مطابق':'�
 function fmt(c,v,r){if(['cond','state','status'].indexOf(c[0])>=0&&v)return '<span class="pl '+pc(v)+'">'+v+'</span>';if(c[2]=='p')return '<div class="bar"><i style="width:'+(+v||0)+'%"></i><s>'+(+v||0)+'%</s></div>';if(c[0]=='res')return '<span class="'+(v=='مطابق'?'ok':'no')+'">'+v+'</span>';if(c[0]=='ratio')return '<span class="'+(v>=85?'ok':'no')+'">'+v+'%</span>';if(c[2]=='n'&&v!==''&&v!=null)return Number(v).toLocaleString('en-US');return v==null?'':String(v).replace(/</g,'&lt;')}
 var IC={quarterly:'📅',waterstations:'💧',dash:'🏠',stations:'🏭',comps:'⚙️',maint:'🛠️',parts:'🔩',lab:'🧪',perf:'📈',proj:'🏗️',hr:'👥',fin:'💰',coll:'🧾',equip:'🚜',cars:'🚚',corr:'✅',media:'🖼️'};var tabs=[['dash','لوحة التحكم']].concat(Object.keys(T).map(function(k){return [k,T[k].t]})).concat([['quarterly','الطاقة الفعلية ربع سنوي'],['media','الصور والفيديو']]);
 function nav(){$('#nav').innerHTML=tabs.map(function(t){return '<button class="'+(t[0]==cur?'on':'')+'" onclick="go(\''+t[0]+'\')">'+(IC[t[0]]||'')+' '+t[1]+'</button>'}).join('')}
-function go(k){cur=k;F={q:'',s:''};nav();draw()}
+function go(k){cur=k;F={q:'',s:''};SEL={};nav();draw()}
 function draw(){CH.forEach(function(c){c.destroy()});CH=[];if(cur=='dash')dash();else if(cur=='media')media();else if(cur=='quarterly')quarterly();else tbl()}
 function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 function ensureWaterIds(){D.waterstations.forEach(function(s,i){if(!s.wid)s.wid='ws_'+Date.now().toString(36)+'_'+i+'_'+Math.random().toString(36).slice(2,7);if(!s.no)s.no=i+1});save()}
@@ -195,14 +197,17 @@ function tbl(){
 var d=T[cur],rows=D[cur],cols=d.c,sc=cols.filter(function(c){return c[2]=='s'})[0],h='';
 h+='<div class="card"><div class="tb"><b>'+d.t+'</b><input id="q" placeholder="بحث..." value="'+F.q+'" oninput="F.q=this.value;body()">';
 if(sc)h+='<select onchange="F.s=this.value;body()"><option value="">الكل ('+sc[1]+')</option>'+opts(sc).map(function(o){return '<option'+(F.s==o?' selected':'')+'>'+o+'</option>'}).join('')+'</select>';
-h+='<button class="b" onclick="edit(-1)">+ إضافة</button><button class="b g" onclick="$(\'#imp\').click()">استيراد Excel</button><button class="b o" onclick="exp()">تصدير Excel</button><input id="imp" type="file" accept=".xlsx,.xls,.csv" hidden onchange="imp(this)"></div><div class="sc"><table><thead><tr>'+cols.map(function(c){return '<th>'+c[1]+'</th>'}).join('')+'<th></th></tr></thead><tbody id="tb"></tbody></table></div></div>';
+h+='<button class="b" onclick="edit(-1)">+ إضافة</button><button class="b g" onclick="$(\'#imp\').click()">استيراد Excel</button><button class="b o" onclick="exp()">تصدير Excel</button><button id="deleteSelectedBtn" class="b r" onclick="deleteSelected()" disabled>حذف المحدد (0)</button><button class="b r" onclick="deleteAll()">حذف الكل</button><button id="undoDeleteBtn" class="b o" onclick="undoDelete()" hidden>استعادة آخر حذف</button><span id="selCount">المحدد: 0</span><input id="imp" type="file" accept=".xlsx,.xls,.csv" hidden onchange="imp(this)"></div><div class="sc"><table><thead><tr><th><input id="selectAll" type="checkbox" aria-label="تحديد كل البنود المعروضة" title="تحديد الكل المعروض" onchange="toggleSelectAll(this.checked)"></th>'+cols.map(function(c){return '<th>'+c[1]+'</th>'}).join('')+'<th>الإجراءات</th></tr></thead><tbody id="tb"></tbody></table></div></div>';
 $('#main').innerHTML=h;body()}
 function body(){
-var cols=T[cur].c,sc=cols.filter(function(c){return c[2]=='s'})[0],h='';
+var cols=T[cur].c,sc=cols.filter(function(c){return c[2]=='s'})[0],h='';VISIBLE_ROWS=[];
 D[cur].forEach(function(r,i){der(cur,r);var s=JSON.stringify(r);
-if(F.q&&s.indexOf(F.q)<0)return;if(F.s&&sc&&r[sc[0]]!=F.s)return;
-h+='<tr>'+cols.map(function(c){return '<td>'+fmt(c,r[c[0]],r)+'</td>'}).join('')+'<td style="white-space:nowrap">'+(cur=='stations'?'<button class="b g" onclick="det('+i+')">تفاصيل</button> ':'')+'<button class="b o" onclick="edit('+i+')">تعديل</button> <button class="b o" onclick="dup('+i+')">نسخ</button> <button class="b r" onclick="del('+i+')">حذف</button></td></tr>'});
-$('#tb').innerHTML=h||'<tr><td colspan="9" style="text-align:center;color:var(--mu)">لا توجد بيانات</td></tr>'}
+if(F.q&&s.indexOf(F.q)<0)return;if(F.s&&sc&&r[sc[0]]!=F.s)return;VISIBLE_ROWS.push(i);
+h+='<tr><td><input class="row-select" type="checkbox" aria-label="تحديد البند" '+(SEL[i]?'checked ':'')+'onchange="toggleRowSelect('+i+',this.checked)"></td>'+cols.map(function(c){return '<td>'+fmt(c,r[c[0]],r)+'</td>'}).join('')+'<td style="white-space:nowrap">'+(cur=='stations'?'<button class="b g" onclick="det('+i+')">تفاصيل</button> ':'')+'<button class="b o" onclick="edit('+i+')">تعديل</button> <button class="b o" onclick="dup('+i+')">نسخ</button> <button class="b r" onclick="del('+i+')">حذف</button></td></tr>'});
+$('#tb').innerHTML=h||'<tr><td colspan="'+(cols.length+2)+'" style="text-align:center;color:var(--mu)">لا توجد بيانات</td></tr>';updateSelectionUi()}
+function toggleRowSelect(i,on){if(on)SEL[i]=true;else delete SEL[i];updateSelectionUi()}
+function toggleSelectAll(on){VISIBLE_ROWS.forEach(function(i){if(on)SEL[i]=true;else delete SEL[i]});body()}
+function updateSelectionUi(){var n=Object.keys(SEL).length,b=document.getElementById('deleteSelectedBtn'),c=document.getElementById('selCount'),a=document.getElementById('selectAll'),u=document.getElementById('undoDeleteBtn'),selectedVisible=VISIBLE_ROWS.filter(function(i){return SEL[i]}).length;if(b){b.disabled=!n;b.textContent='حذف المحدد ('+n+')'}if(c)c.textContent='المحدد: '+n;if(a){a.checked=VISIBLE_ROWS.length>0&&selectedVisible===VISIBLE_ROWS.length;a.indeterminate=selectedVisible>0&&selectedVisible<VISIBLE_ROWS.length}if(u)u.hidden=!(LAST_DELETED&&LAST_DELETED.key===cur)}
 function edit(i){
 var cols=T[cur].c.filter(function(c){return c[2]!='x'}),r=i<0?{}:D[cur][i],h='<h3>'+(i<0?'إضافة':'تعديل')+' – '+T[cur].t+'</h3>';
 cols.forEach(function(c){var v=r[c[0]]==null?'':r[c[0]],t=c[2];h+='<label>'+c[1]+'</label>';
@@ -214,14 +219,17 @@ $('#frm').innerHTML=h;if(cur=='comps')spf(r.sp);$('#dlg').showModal()}
 function spf(v){v=v||{};var k=$('#frm [name="kind"]').value,h='';(SP[k]||SP['أخرى']).forEach(function(f){h+='<label>'+f[1]+'</label><input name="sp_'+f[0]+'" value="'+(v[f[0]]||'')+'">'});$('#spb').innerHTML=h}
 function sv(i,m){var o={};T[cur].c.forEach(function(c){var e=$('#frm [name="'+c[0]+'"]');if(e)o[c[0]]=(c[2]=='n'||c[2]=='p')?+e.value:e.value});
 if(cur=='comps'){o.sp={};(SP[o.kind]||SP['أخرى']).forEach(function(f){var e=$('#frm [name="sp_'+f[0]+'"]');if(e)o.sp[f[0]]=e.value})}
-if(cur=='waterstations'){o.wid=i<0?'ws_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8):(D[cur][i].wid||('ws_'+Date.now().toString(36)+'_'+i));if(!o.no)o.no=i<0?Math.max(0,...D[cur].map(function(x){return +x.no||0}))+1:D[cur][i].no||i+1}if(i<0)D[cur].push(o);else D[cur][i]=o;save();if(m){edit(-1);body()}else{$('#dlg').close();body()}}
-function del(i){if(confirm('تأكيد الحذف؟')){D[cur].splice(i,1);save();body()}}
+if(cur=='waterstations'){o.wid=i<0?'ws_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8):(D[cur][i].wid||('ws_'+Date.now().toString(36)+'_'+i));if(!o.no)o.no=i<0?Math.max(0,...D[cur].map(function(x){return +x.no||0}))+1:D[cur][i].no||i+1}if(i<0)D[cur].push(o);else D[cur][i]=o;SEL={};LAST_DELETED=null;save();if(m){edit(-1);body()}else{$('#dlg').close();body()}}
+function del(i){if(!confirm('هل تريد حذف هذا البند؟ يمكن استعادته فورًا بزر «استعادة آخر حذف».'))return;LAST_DELETED={key:cur,items:[{index:i,row:D[cur][i]}]};D[cur].splice(i,1);SEL={};save();body()}
+function deleteSelected(){var ids=Object.keys(SEL).map(Number).filter(function(i){return i>=0&&i<D[cur].length}).sort(function(a,b){return b-a});if(!ids.length){alert('حدد بندًا واحدًا على الأقل أولًا.');return}if(!confirm('سيتم حذف '+ids.length+' بندًا من قسم «'+T[cur].t+'». هل تريد المتابعة؟'))return;LAST_DELETED={key:cur,items:ids.slice().sort(function(a,b){return a-b}).map(function(i){return {index:i,row:D[cur][i]}})};ids.forEach(function(i){D[cur].splice(i,1)});SEL={};save();body()}
+function deleteAll(){var n=D[cur].length;if(!n){alert('لا توجد بنود لحذفها في هذا القسم.');return}if(!confirm('تنبيه: سيتم حذف جميع البنود ('+n+') في قسم «'+T[cur].t+'»، حتى البنود المخفية بفعل البحث أو التصفية.'))return;var typed=prompt('للتأكيد النهائي اكتب كلمة حذف:');if(typed!=='حذف'){if(typed!==null)alert('لم يتم الحذف؛ كلمة التأكيد غير مطابقة.');return}LAST_DELETED={key:cur,items:D[cur].map(function(row,index){return {index:index,row:row}})};D[cur]=[];SEL={};save();body()}
+function undoDelete(){if(!LAST_DELETED||LAST_DELETED.key!==cur)return;LAST_DELETED.items.slice().sort(function(a,b){return a.index-b.index}).forEach(function(x){D[cur].splice(Math.min(x.index,D[cur].length),0,x.row)});LAST_DELETED=null;SEL={};save();body()}
 function toRows(k){return D[k].map(function(r){der(k,r);var o={};T[k].c.forEach(function(c){o[c[1]]=r[c[0]]});return o})}
 function exp(){if(typeof XLSX=='undefined')return dl(sx([[T[cur].t,toRows(cur)]]),cur+'.xls');var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(toRows(cur)),T[cur].t.slice(0,30));XLSX.writeFile(wb,cur+'.xlsx')}
 function expAll(){if(typeof XLSX=='undefined')return dl(sx(Object.keys(T).map(function(k){return [T[k].t,toRows(k)]}).concat([['الطاقة الفعلية '+QYEAR,quarterRows(QYEAR)]])),'المكتب_الفني_كامل.xls');var wb=XLSX.utils.book_new();Object.keys(T).forEach(function(k){XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(toRows(k)),T[k].t.slice(0,30))});XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(quarterRows(QYEAR)),('الطاقة الفعلية '+QYEAR).slice(0,31));XLSX.writeFile(wb,'المكتب_الفني_كامل.xlsx')}
 function imp(el){var f=el.files[0];if(!f)return;if(typeof XLSX=='undefined'&&/\.xlsx$/i.test(f.name)){alert('بدون إنترنت: احفظ الملف بصيغة CSV ثم استورده');el.value='';return}var rd=new FileReader();rd.onload=function(e){try{var js,n=0;if(typeof XLSX=='undefined')js=offp(e.target.result);else{var wb=XLSX.read(e.target.result,{type:'array'});js=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]])}
 js.forEach(function(r){var o={};T[cur].c.forEach(function(c){var v=r[c[1]];if(v!==undefined)o[c[0]]=(c[2]=='n'||c[2]=='p')?+v:v});if(Object.keys(o).length){D[cur].push(o);n++}});
-if(cur=='waterstations')ensureWaterIds();save();body();alert('تم استيراد '+n+' صف')}catch(x){alert('تعذر قراءة الملف')}};rd.readAsArrayBuffer(f);el.value=''}
+if(cur=='waterstations')ensureWaterIds();SEL={};LAST_DELETED=null;save();body();alert('تم استيراد '+n+' صف')}catch(x){alert('تعذر قراءة الملف')}};rd.readAsArrayBuffer(f);el.value=''}
 function det(i){var s=D.stations[i];cur='det';nav();var cs=D.comps.filter(function(r){return r.st==s.name}),h='<div class="card"><div class="tb"><button class="b o" onclick="go(\'stations\')">← رجوع</button><b>'+s.name+'</b><span>'+s.gov+' · '+s.type+' · '+s.status+'</span></div><div>'+s.comps+'</div><div style="color:var(--mu);margin-top:6px">تكلفة الصيانة: '+sum(D.maint.filter(function(r){return r.st==s.name}),'cost').toLocaleString('en-US')+' جنيه · لإضافة مكونات استخدم قسم مكونات المحطات</div></div><div class="gr">';
 CAT.forEach(function(c){var a=cs.filter(function(r){return r.cat==c});h+='<div class="card"><b>'+c+' ('+a.length+')</b><div class="sc"><table style="min-width:260px"><tbody>'+(a.map(function(r){der('comps',r);return '<tr><td><b>'+r.name+'</b><br><small style="color:var(--mu)">'+(r.kind||'')+' · '+(r.mk||'')+'<br>'+(r.spx||'')+'</small></td><td>'+fmt(['cond'],r.cond)+'</td></tr>'}).join('')||'<tr><td style="color:var(--mu)">لا يوجد</td></tr>')+'</tbody></table></div></div>'});$('#main').innerHTML=ph(s.name)+h+'</div>'}
 function pc(v){return /سيئة|إحلال|عطلان|متوقفة|طارئة/.test(v)?'rd':/متوسطة|صيانة|جارية|مجدولة|دورية/.test(v)?'or':/ممتازة|جيدة|تعمل|منتهية/.test(v)?'gn':'bl'}
