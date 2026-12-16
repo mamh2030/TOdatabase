@@ -33,6 +33,9 @@ button,input,select,textarea{font:inherit}
 .b.g{background:var(--pr2)}.b.r{background:var(--bad)}.b.o{background:transparent;color:var(--pr);border:1px solid var(--pr)}
 input,select,textarea{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 9px;max-width:100%}
 .sc{overflow-x:auto}
+/* تثبيت عناوين أعمدة الجداول أثناء التمرير، أسفل رأس الصفحة الثابت */
+.sc table thead th{position:sticky;top:calc(env(safe-area-inset-top,0px) + 78px);z-index:3;background:#111a30}
+.card:has(>.data-toolbar) .sc table thead th{top:calc(env(safe-area-inset-top,0px) + 132px)}
 table{border-collapse:collapse;width:100%;min-width:640px}
 input.row-select,input#selectAll{width:18px;height:18px;min-width:18px;accent-color:var(--pr);cursor:pointer;vertical-align:middle}
 #selCount{color:var(--mu);font-size:12px}
@@ -375,55 +378,6 @@ go=function(k){
 var originalDraw=draw;
 draw=function(){if(cur==='access'){if(AUTH_ROLE==='manager')accessPanel();else go(AUTH_TAB);return}if(!authCanOpen(cur)){if(AUTH_ROLE==='manager')cur='dash';else cur=AUTH_TAB;nav()}originalDraw()};
 function authInit(){try{ml(function(){try{authLoad();setLogo();if(!AUTH||!AUTH.manager)authSetup();else authLoginScreen()}catch(e){console.error(e);authScreen('<div class="auth-box"><h2>تعذر تهيئة البرنامج</h2><p>أعد فتح الملف وتأكد من السماح للتطبيق بحفظ البيانات.</p><p class="auth-note">'+esc(e&&e.message?e.message:String(e))+'</p></div>')}})}catch(e){console.error(e);authSetup()}}
-
-(function installStickyTableHead(){
- var box=document.createElement('div');
- box.id='stickyTableHead';
- box.setAttribute('aria-label','عناوين أعمدة الجدول المثبتة');
- box.style.cssText='display:none;position:fixed;overflow:hidden;z-index:8;background:#111a30;border-bottom:1px solid var(--bd);box-shadow:0 4px 12px #0008;';
- document.body.appendChild(box);
- var activeTable=null,needsBuild=true,frame=0;
- function schedule(rebuild){if(rebuild)needsBuild=true;if(!frame)frame=requestAnimationFrame(update)}
- function build(table){
-  box.innerHTML='';
-  var thead=table.tHead,sc=table.closest('.sc');
-  if(!thead||!thead.rows.length||!sc)return false;
-  var clone=document.createElement('table'),width=table.getBoundingClientRect().width;
-  clone.className=table.className;clone.dir=getComputedStyle(sc).direction;
-  clone.style.cssText='border-collapse:collapse;table-layout:fixed;margin:0;min-width:0;width:'+width+'px;';
-  var cols=document.createElement('colgroup'),headCells=thead.rows[0].cells,sample=table.tBodies[0]&&table.tBodies[0].rows[0];
-  for(var i=0;i<headCells.length;i++){
-   var cell=sample&&sample.cells.length===headCells.length?sample.cells[i]:headCells[i],col=document.createElement('col');
-   col.style.width=cell.getBoundingClientRect().width+'px';cols.appendChild(col)
-  }
-  clone.appendChild(cols);clone.appendChild(thead.cloneNode(true));
-  clone.querySelectorAll('[id]').forEach(function(el){el.removeAttribute('id')});
-  box.appendChild(clone);return true
- }
- function update(){
-  frame=0;
-  var main=document.getElementById('main'),tables=main?main.querySelectorAll('.sc table'):[],candidate=null;
-  var appHeader=document.querySelector('body>header'),headerBottom=appHeader?Math.max(0,appHeader.getBoundingClientRect().bottom):0;
-  for(var i=0;i<tables.length;i++){
-   var table=tables[i],thead=table.tHead,sc=table.closest('.sc');
-   if(!thead||!thead.rows.length||!sc)continue;
-   var hr=thead.getBoundingClientRect(),tr=table.getBoundingClientRect(),sr=sc.getBoundingClientRect(),top=headerBottom;
-   var toolbar=table.closest('.card')&&table.closest('.card').querySelector('.data-toolbar');
-   if(toolbar){var br=toolbar.getBoundingClientRect();if(br.top<=headerBottom+2&&br.bottom>top)top=br.bottom}
-   if(hr.top<top&&tr.bottom>top+hr.height&&sr.bottom>top&&sr.width>0&&sr.height>0){candidate={table:table,sc:sc,top:top,height:hr.height,rect:sr};break}
-  }
-  if(!candidate){box.style.display='none';activeTable=null;return}
-  if(activeTable!==candidate.table||needsBuild){if(!build(candidate.table)){box.style.display='none';activeTable=null;return}activeTable=candidate.table;needsBuild=false}
-  var left=Math.max(0,candidate.rect.left),right=Math.min(window.innerWidth,candidate.rect.right),visibleWidth=Math.max(0,right-left);
-  if(!visibleWidth){box.style.display='none';return}
-  box.style.display='block';box.style.left=left+'px';box.style.top=candidate.top+'px';box.style.width=visibleWidth+'px';box.style.height=candidate.height+'px';box.dir=getComputedStyle(candidate.sc).direction;box.scrollLeft=candidate.sc.scrollLeft
- }
- window.addEventListener('scroll',function(){schedule(false)},true);
- window.addEventListener('resize',function(){schedule(true)});
- var main=document.getElementById('main');
- if(main)new MutationObserver(function(){schedule(true)}).observe(main,{childList:true,subtree:true,characterData:true});
- schedule(true)
-})();
 
 authInit();
 </script>
