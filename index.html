@@ -4,9 +4,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>قاعدة بيانات المكتب الفني – مياه القناة</title>
-<link href="./قاعدة بيانات المكتب الفني – مياه القناة_files/css2" rel="stylesheet">
-<script src="./xlsx.full.min.js"></script>
-<script src="./chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 :root{--bg:#0f1729;--card:#17213b;--tx:#e8edf7;--mu:#8c9bb8;--pr:#6366f1;--pr2:#22d3ee;--bd:#243153;--ok:#4ade80;--bad:#f87171;--hd:#0f1729;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 
@@ -113,7 +113,7 @@ dialog{max-height:90vh;overflow:auto;box-shadow:0 20px 60px #000a}
 <nav id="nav"><button class="on" onclick="go('stations')">🏭 المحطات والمكونات</button></nav>
 <main id="main"><div class="card"><div class="tb"><b>المحطات والمكونات</b><input id="q" placeholder="بحث..." value="" oninput="F.q=this.value;renderTableRows()"><select onchange="F.s=this.value;renderTableRows()"><option value="">الكل (المحافظة)</option><option>بورسعيد</option><option>الإسماعيلية</option><option>السويس</option><option>شمال سيناء</option><option>جنوب سيناء</option></select><button class="b" onclick="edit(-1)">+ إضافة</button><button class="b g" onclick="$('#imp').click()">استيراد Excel</button><button id="exportBtn" class="b o" onclick="exp()">تصدير Excel</button><input id="imp" type="file" accept=".xlsx,.xls,.csv" hidden="" onchange="imp(this)"></div><div class="sc"><table><thead><tr><th>الكود</th><th>اسم المحطة</th><th>المحافظة</th><th>النوع</th><th>الطاقة م³/يوم</th><th>الحالة</th><th>المكونات والتفاصيل</th><th></th></tr></thead><tbody id="tb"><tr><td>PS-01</td><td>محطة مياه بورسعيد الرئيسية</td><td>بورسعيد</td><td>مياه شرب</td><td>250,000</td><td><span class="pl gn">تعمل</span></td><td>6 طلمبات رفع، 3 مرشحات، مولد 1000 ك.ف</td><td style="white-space:nowrap"><button class="b g" onclick="det(0)">تفاصيل</button> <button class="b o" onclick="edit(0)">تعديل</button> <button class="b o" onclick="dup(0)">نسخ</button> <button class="b r" onclick="del(0)">حذف</button></td></tr><tr><td>SS-07</td><td>محطة صرف الإسماعيلية</td><td>الإسماعيلية</td><td>صرف صحي</td><td>90,000</td><td><span class="pl or">تحت الصيانة</span></td><td>4 طلمبات غاطسة، شبك، لوحة تحكم</td><td style="white-space:nowrap"><button class="b g" onclick="det(1)">تفاصيل</button> <button class="b o" onclick="edit(1)">تعديل</button> <button class="b o" onclick="dup(1)">نسخ</button> <button class="b r" onclick="del(1)">حذف</button></td></tr><tr><td>PS-12</td><td>محطة مياه السويس</td><td>السويس</td><td>مياه شرب</td><td>140,000</td><td><span class="pl gn">تعمل</span></td><td>5 طلمبات، أحواض ترسيب</td><td style="white-space:nowrap"><button class="b g" onclick="det(2)">تفاصيل</button> <button class="b o" onclick="edit(2)">تعديل</button> <button class="b o" onclick="dup(2)">نسخ</button> <button class="b r" onclick="del(2)">حذف</button></td></tr></tbody></table></div></div></main>
 <input id="lgf" type="file" accept="image/*" hidden="" onchange="lgu(this)"><div id="rowContextMenu" class="row-context-menu" role="menu"></div><dialog id="dlg"><form method="dialog" id="frm" onsubmit="return false"></form></dialog>
-<script>
+<script type="text/plain" id="appjs">
 /* وضع بدون إنترنت: بدائل مدمجة عند تعذر تحميل المكتبات */
 if(typeof Chart=='undefined')window.Chart=function(cv,cfg){var d=cfg.data,t=cfg.type,o=cfg.options||{},ds=d.datasets[0],v=ds.data,n=v.length,hz=o.indexAxis=='y',ttl=((o.plugins||{}).title||{}).text,W=cv.width=360,H=cv.height=250,x=cv.getContext('2d'),mx=Math.max.apply(null,v.concat([1])),P=['#6366f1','#22d3ee','#f59e0b','#ef4444','#22c55e','#64748b'],bc=ds.backgroundColor,c=function(i){return Array.isArray(bc)?bc[i]:(t=='bar'||t=='line'?bc:P[i%6])},tx=function(s,a,b,al,f){x.fillStyle='#8c9bb8';x.font=(f||11)+'px Tahoma,Arial';x.textAlign=al||'center';x.fillText(s,a,b)};cv.style.width='100%';this.destroy=function(){x.clearRect(0,0,W,H)};
 if(ttl)tx(ttl,W/2,16,'center',13);
@@ -442,8 +442,78 @@ function authInit(){try{ml(function(){try{authLoad();setLogo();if(!AUTH||!AUTH.m
  schedule(true)
 })();
 
+/* ===== مزامنة البيانات مع Google Sheets ===== */
+(function(){
+ var AK=AUTH_KEY,timer=0,pending=false,busy=false,last='';
+ var badge=document.createElement('div');
+ badge.style.cssText='position:fixed;bottom:10px;left:10px;z-index:9999;padding:5px 11px;border-radius:14px;font-size:11px;background:#17213bee;color:#e8edf7;border:1px solid #243153;pointer-events:none';
+ document.body.appendChild(badge);
+ function st(t,c){badge.textContent=t;badge.style.color=c||'#e8edf7'}
+ function snap(){return JSON.stringify({wdb:localStorage.getItem('wdb'),auth:localStorage.getItem(AK),logo:localStorage.getItem('wlogo')})}
+ if(window.SYNC_OFF){st('💾 حفظ محلي فقط (لم يُضبط رابط السيرفر)','#fbbf24');return}
+ if(window.SYNC_FAILED){st('⚠️ تعذر الاتصال بالسيرفر — التغييرات لن تُحفظ. أعد تحميل الصفحة','#f87171');return}
+ last=window.SYNC_SEED?'':snap();
+ st('☁️ متصل','#4ade80');
+ function doPush(){
+  busy=true;var body=snap();
+  fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body})
+  .then(function(r){return r.json()})
+  .then(function(j){busy=false;if(j&&j.ok){pending=false;last=body;st('☁️ تم الحفظ','#4ade80')}else throw 0})
+  .catch(function(){busy=false;st('⚠️ فشل الحفظ — إعادة المحاولة…','#f87171');clearTimeout(timer);timer=setTimeout(doPush,5000)});
+ }
+ function push(){pending=true;clearTimeout(timer);timer=setTimeout(doPush,700);st('⏳ جارٍ الحفظ…')}
+ setInterval(function(){if(!busy&&!pending&&snap()!==last)push()},2000);
+ function editing(){var a=document.activeElement;return !!document.querySelector('dialog[open]')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest&&a.closest('#main'))}
+ function pull(){
+  if(busy||pending||snap()!==last||editing()||!AUTH_ROLE)return;
+  fetch(SYNC_URL,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+   if(!j||!j.ok||!j.data||busy||pending||snap()!==last||editing())return;
+   var d=j.data,now=JSON.stringify({wdb:d.wdb,auth:d.auth,logo:d.logo});
+   if(now===last)return;
+   try{
+    if(d.wdb!=null)localStorage.setItem('wdb',d.wdb);
+    if(d.auth!=null)localStorage.setItem(AK,d.auth);
+    if(d.logo!=null)localStorage.setItem('wlogo',d.logo);
+    D=JSON.parse(d.wdb);AUTH=JSON.parse(d.auth);SEL={};last=snap();
+    if(AUTH_ROLE==='user'&&!AUTH.tabs[AUTH_TAB]){authLogout();return}
+    draw();st('🔄 تم تحديث البيانات','#22d3ee');
+   }catch(e){console.error(e)}
+  }).catch(function(){});
+ }
+ setInterval(pull,20000);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)pull()});
+})();
+
 authInit();
 </script>
 
 
+<div id="syncBoot" style="position:fixed;inset:0;z-index:99999;background:#0f1729;color:#e8edf7;display:flex;align-items:center;justify-content:center;font:16px Cairo,Tahoma,sans-serif">جارٍ تحميل البيانات من السيرفر…</div>
+<script>
+/* ضع هنا رابط Apps Script (Web app URL) بعد النشر */
+var SYNC_URL='https://script.google.com/macros/s/AKfycbyxgqyH6ncZkgkQx_LMtE4Tj97Gs7DL1pqeBrg76FoHLZk1eJuAzS2Kfrgo6YNOIpAo/exec';
+(function(){
+ var started=false;
+ function start(){
+  if(started)return;started=true;
+  var b=document.getElementById('syncBoot');if(b)b.remove();
+  var s=document.createElement('script');s.text=document.getElementById('appjs').textContent;document.body.appendChild(s);
+ }
+ if(!/^https:\/\/script\.google\.com\//.test(SYNC_URL)){window.SYNC_OFF=true;start();return}
+ var had=false;try{had=localStorage.getItem('wdb')!==null}catch(e){}
+ var t=setTimeout(function(){window.SYNC_FAILED=true;start()},12000);
+ fetch(SYNC_URL,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+  if(started)return;clearTimeout(t);
+  if(!j||!j.ok)throw 0;
+  if(j.data){
+   try{
+    if(j.data.wdb!=null)localStorage.setItem('wdb',j.data.wdb);
+    if(j.data.auth!=null)localStorage.setItem('wdb_access_v1',j.data.auth);
+    if(j.data.logo!=null)localStorage.setItem('wlogo',j.data.logo);
+   }catch(e){}
+  }else if(had){window.SYNC_SEED=true}
+  start();
+ }).catch(function(){if(started)return;clearTimeout(t);window.SYNC_FAILED=true;start()});
+})();
+</script>
 </body></html>
