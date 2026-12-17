@@ -241,7 +241,7 @@ $('#tb').innerHTML=h||'<tr><td colspan="'+(cols.length+3)+'" style="text-align:c
 function toggleRowSelect(i,on){if(on&&!SELMODE){renderTableRows();return}if(on)SEL[i]=true;else delete SEL[i];renderTableRows()}
 function rowSelectIsInteractive(t){return !!(t&&t.closest&&t.closest('button,input,select,textarea,a,[contenteditable="true"]'))}
 function setRowSelected(i,on){if(on)SEL[i]=true;else delete SEL[i];var r=document.querySelector('tr[data-row-index="'+i+'"]');if(r){r.classList.toggle('is-selected',!!on);var c=r.querySelector('.row-select');if(c)c.checked=!!on}updateSelectionUi()}
-var SELMODE=false,LP_T=0,LP_X=0,LP_Y=0,LP_FIRED=false,LP_MS=3000;
+var SELMODE=false,LP_T=0,LP_X=0,LP_Y=0,LP_FIRED=false,LP_MS=1500;
 function selModeSet(on){SELMODE=!!on;if(document.body)document.body.classList.toggle('sel-mode',SELMODE)}
 function rowSelectPointerDown(e,i){if(!e||e.button!==0||rowSelectIsInteractive(e.target))return;LP_FIRED=false;if(SELMODE){ROW_DRAG={checked:!SEL[i],last:i,moved:false};SKIP_ROW_CLICK=true;if(document.body)document.body.classList.add('row-selecting');setRowSelected(i,ROW_DRAG.checked);return}clearTimeout(LP_T);LP_X=e.clientX;LP_Y=e.clientY;LP_T=setTimeout(function(){LP_T=0;LP_FIRED=true;selModeSet(true);ROW_DRAG={checked:true,last:i,moved:false};SKIP_ROW_CLICK=true;if(document.body)document.body.classList.add('row-selecting');setRowSelected(i,true);try{if(navigator.vibrate)navigator.vibrate(40)}catch(x){}},LP_MS)}
 document.addEventListener('pointermove',function(e){if(LP_T&&Math.hypot(e.clientX-LP_X,e.clientY-LP_Y)>10){clearTimeout(LP_T);LP_T=0}});
