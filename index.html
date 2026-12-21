@@ -36,7 +36,7 @@ input,select,textarea{background:var(--bg);color:var(--tx);border:1px solid var(
 table{border-collapse:collapse;width:100%;min-width:640px}
 input.row-select,input#selectAll{width:18px;height:18px;min-width:18px;accent-color:var(--pr);cursor:pointer;vertical-align:middle}
 #selCount{color:var(--mu);font-size:12px}
-.data-toolbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 78px);z-index:4;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:9px;box-shadow:0 8px 22px #0009;flex-wrap:wrap;overflow:visible;max-height:46vh;overflow-y:auto}
+.data-toolbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 78px);z-index:4;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:9px;box-shadow:0 8px 22px #0009;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .data-toolbar>*{flex:0 0 auto}
 .data-toolbar>b{position:sticky;right:0;z-index:2;background:var(--card);padding-inline:4px}
 @media(max-width:600px){.data-toolbar{top:calc(env(safe-area-inset-top,0px) + 78px);gap:6px;padding:7px}.data-toolbar input[type=search]{width:190px;min-width:150px}}
@@ -56,7 +56,7 @@ dialog label{display:block;margin:8px 0 3px;color:var(--mu);font-size:12px}dialo
 .mg img,.mg video{width:100%;height:120px;object-fit:cover;display:block}
 .mg figcaption{padding:6px;font-size:11px;display:flex;justify-content:space-between;gap:4px}
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-nav{backdrop-filter:blur(14px);position:relative;z-index:20}nav button{transition:.2s}nav button.on{box-shadow:0 4px 14px #0a7cc477}
+nav{backdrop-filter:blur(14px)}nav button{transition:.2s}nav button.on{box-shadow:0 4px 14px #0a7cc477}
 .kp div{transition:.2s;backdrop-filter:blur(10px)}.kp div:hover{transform:translateY(-3px);box-shadow:0 8px 20px #0a7cc433}
 .b{transition:.2s}.b:hover{filter:brightness(1.12);transform:translateY(-1px)}
 tr:hover td{background:color-mix(in srgb,var(--pr) 8%,transparent)}
@@ -64,7 +64,7 @@ body{background:var(--bg)}body::before{background:var(--bg)}
 header{background:var(--bg);color:var(--tx);border-bottom:1px solid var(--bd)}
 .card,.kp div{background:var(--card);backdrop-filter:none;box-shadow:none;border-radius:16px}
 nav{background:#111a30;flex-direction:row}nav button{border:0;border-radius:10px;text-align:start;color:var(--mu);padding:9px 12px}nav button:hover{background:#1b2848;color:var(--tx)}nav button.on{background:var(--pr);color:#fff;box-shadow:none}
-@media(min-width:900px){nav{z-index:20;position:fixed;top:0;bottom:0;right:0;width:230px;flex-direction:column;padding:18px 12px;z-index:6;border-left:1px solid var(--bd);border-bottom:0;overflow-y:auto}header,main{margin-right:230px}}
+@media(min-width:900px){nav{position:fixed;top:0;bottom:0;right:0;width:230px;flex-direction:column;padding:18px 12px;z-index:6;border-left:1px solid var(--bd);border-bottom:0;overflow-y:auto}header,main{margin-right:230px}}
 .kp div{border:1px solid var(--bd);border-inline-start:1px solid var(--bd)}.kp b{font-size:30px;color:var(--tx);margin:6px 0}
 th{background:transparent;color:var(--mu);font-size:12px;border-bottom:1px solid var(--bd)}
 .pl{padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;white-space:nowrap}.rd{background:#ef444433;color:#f87171}.or{background:#f59e0b33;color:#fbbf24}.gn{background:#22c55e33;color:#4ade80}.bl{background:#6366f133;color:#a5b4fc}
@@ -143,74 +143,10 @@ corr:{t:'الإجراءات التصحيحية',c:[['st','المحطة','s',ST],
 waterstations:{t:'سجل محطات المآخذ والمصارف',c:[['no','م','n'],['region','المنطقة'],['name','اسم المحطة'],['center','المركز'],['district','الحي'],['service','نطاق الخدمة'],['startDate','تاريخ بدء الدخول','d'],['operator','جهة التشغيل'],['design','الطاقة التصميمية (م³/ساعة)','n'],['source','مصدر المأخذ أو المصرف'],['method','طريقة قياس التصرف']]},
 consumption:{t:'الشبة والكلور والكهرباء المستهلكة',c:[['no','م','x'],['region','المنطقة'],['month','الشهر','m'],['alumQty','كمية الشبة','n'],['chlorineType','نوع الكلور','s',['سائل','بودرة','غاز']],['chlorineQty','كمية الكلور','n'],['electricity','استهلاك الكهرباء (كيلو وات)','n'],['pfPenalty','غرامة تحسين معامل القدرة (جنيه)','n']]},
 networks:{t:'الشبكات',c:[['no','م','x'],['code','كود الخط / GIS'],['region','المنطقة'],['gov','المحافظة','s',G],['center','المركز'],['district','الحي'],['network','اسم الشبكة / الخط'],['system','نوع الشبكة','s',['مياه شرب','صرف صحي','صرف أمطار','صناعي','أخرى']],['segment','القطاع / الخط الفرعي'],['lineClass','تصنيف الخط','s',['ناقل','توزيع','توصيلة منزلية','تجميع','طرد','انحدار','أخرى']],['routeStart','من / نقطة البداية'],['routeEnd','إلى / نقطة النهاية'],['startCoord','إحداثيات البداية'],['endCoord','إحداثيات النهاية'],['service','نطاق الخدمة'],['material','نوع الماسورة','s',['حديد دكتايل','حديد زهر','PVC','HDPE','صلب','خرسانة','GRP','أسبستوس أسمنت','أخرى']],['diameter','قطر الماسورة (مم)','n'],['length','طول الخط (متر)','n'],['depth','عمق الدفن التقريبي (متر)','n'],['pressureClass','فئة الضغط / تصنيف الماسورة'],['lining','التبطين والطلاء الداخلي'],['year','سنة التركيب','n'],['status','حالة التشغيل','s',['تعمل','تحتاج صيانة','خارج الخدمة','غير معلوم']],['condition','الحالة الفنية','s',['جيدة','متوسطة','سيئة','غير معلوم']],['pressure','ضغط التشغيل (بار)','n'],['designFlow','التصرف التصميمي (م³/ساعة)','n'],['gateValves','عدد محابس البوابة','n'],['butterflyValves','عدد محابس الفراشة','n'],['airValves','عدد محابس الهواء','n'],['washoutValves','عدد محابس الغسيل','n'],['checkValves','عدد محابس عدم الرجوع','n'],['pressureValves','عدد محابس تخفيض الضغط','n'],['otherValves','عدد المحابس الأخرى','n'],['valvesTotal','إجمالي المحابس','x'],['hydrants','عدد حنفيات الحريق','n'],['manholes','عدد المطابق (للصرف)','n'],['connections','عدد التوصيلات','n'],['inspectionDate','تاريخ آخر معاينة','d'],['lastUpdate','تاريخ آخر تحديث','d'],['drawingRef','رقم المخطط / مرجع GIS'],['project','المشروع / العقد المرتبط'],['contractor','المقاول / جهة التنفيذ'],['operator','جهة التشغيل / الملكية'],['source','مصدر البيانات'],['notes','ملاحظات','t']]},
-loss:{t:'قراءات الفاقد الشهري',c:[['no','م','x'],['region','المنطقة'],['month','الشهر','m'],['station','المحطة المغذية'],['network','الشبكة / القطاع'],['inputM3','كمية المياه الداخلة (م³)','n'],['measuredM3','كمية المياه المقاسة / المسلّمة (م³)','n'],['lossM3','الفاقد المحسوب (م³)','x'],['lossPct','نسبة الفاقد %','x'],['notes','ملاحظات','t']] },
-industrial:{t:'الصرف الصناعي',c:[
-['code','كود السجل'],
-['source','خط الإنتاج / المصدر'],
-['industry','النوع الصناعي','s',['غذائي','نسيج','أدوية','كيماويات','بترول','ورق','حديد','أسمنت','أخرى']],
-['gov','الموقع / المحافظة','s',['بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء']],
-['shift','الوردية','s',['صباحية','مسائية','ليلية','مناوبة']],
-['mode','نظام الصرف','s',['مستمر','دفعات','موسمي']],
-['flow','التصرف (م³/يوم)','n'],
-['batch','حجم الدفعة (م³)','n'],
-['ph','pH','n'],
-['temp','الحرارة (°م)','n'],
-['ec','التوصيلية (µS/cm)','n'],
-['tds','TDS (mg/L)','n'],
-['codIn','COD الداخل (mg/L)','n'],
-['codOut','COD الخارج (mg/L)','n'],
-['bod','BOD5 (mg/L)','n'],
-['tss','TSS (mg/L)','n'],
-['tkn','TKN (mg/L)','n'],
-['nh3','أمونيا (mg/L)','n'],
-['no3','نترات (mg/L)','n'],
-['tp','فوسفات (mg/L)','n'],
-['og','زيوت وشحوم (mg/L)','n'],
-['cr','كروم (mg/L)','n'],
-['ni','نيكل (mg/L)','n'],
-['cu','نحاس (mg/L)','n'],
-['zn','زنك (mg/L)','n'],
-['pb','رصاص (mg/L)','n'],
-['cn','سيانيد (mg/L)','n'],
-['phenol','فينولات (mg/L)','n'],
-['sulfide','كبريتيد (mg/L)','n'],
-['chloride','كلوريد (mg/L)','n'],
-['sulfate','سلفات (mg/L)','n'],
-['aox','AOX (mg/L)','n'],
-['turb','عكارة (NTU)','n'],
-['color','اللون'],
-['do','أكسجين ذائب (mg/L)','n'],
-['tech','تكنولوجيا المعالجة','s',['ترسيب','تهوية','حمأة منشطة','SBR','MBR','أغشية','كيميائي','تبادل أيوني','أخرى']],
-['unit','وحدة المعالجة'],
-['hrt','زمن المكوث HRT (ساعة)','n'],
-['air','التهوية / DO التشغيلي','n'],
-['chem','نوع الكيماوية','s',['شبة','بوليمر','حديد','جير','مغذيات','مضاد رغوة','لا يوجد']],
-['dose','جرعة الكيماوية (mg/L)','n'],
-['poly','جرعة البوليمر (kg/day)','n'],
-['tmp','ضغط الغشاء TMP (bar)','n'],
-['flux','فيض الغشاء (L/m²/h)','n'],
-['ras','إعادة تدوير الحمأة %','n'],
-['sludge','الحمأة المنتجة (kg/day)','n'],
-['removal','كفاءة إزالة COD %','x'],
-['energy','الطاقة (kWh/m³)','n'],
-['chemCost','تكلفة الكيماويات (جنيه/يوم)','n'],
-['sludgeCost','تكلفة الحمأة (جنيه/يوم)','n'],
-['totalCost','التكلفة الكلية (جنيه/يوم)','x'],
-['limit','حد التصريف COD (mg/L)','n'],
-['comp','حالة الامتثال','s',['مطابق','غير مطابق','تحت المراجعة']],
-['sampleDate','تاريخ العينة','d'],
-['outlet','نقطة التصريف'],
-['receiver','المستقبل / جهة الصرف'],
-['problem','المشكلة / الانحراف','t'],
-['action','الإجراء التصحيحي','t'],
-['decisionDate','تاريخ القرار','d'],
-['owner','المسؤول'],
-['result','نتيجة الإجراء','t'],
-['saving','الوفر / التحسن %','n'],
-['notes','ملاحظات','t']] }
+loss:{t:'قراءات الفاقد الشهري',c:[['no','م','x'],['region','المنطقة'],['month','الشهر','m'],['station','المحطة المغذية'],['network','الشبكة / القطاع'],['inputM3','كمية المياه الداخلة (م³)','n'],['measuredM3','كمية المياه المقاسة / المسلّمة (م³)','n'],['lossM3','الفاقد المحسوب (م³)','x'],['lossPct','نسبة الفاقد %','x'],['notes','ملاحظات','t']] }
 };
 var D={},cur='dash',F={q:'',s:'',field:''},M=[],CH=[],QYEAR=new Date().getFullYear(),ANALYSIS_MONTH=(function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')})(),LOSS_THRESHOLD=25,SEL={},VISIBLE_ROWS=[],LAST_DELETED=null,ROW_DRAG=null,SKIP_ROW_CLICK=false;
-try{D=JSON.parse(localStorage.getItem('wdb'))||{}}catch(e){D={}}if(!D||typeof D!=='object')D={};
+try{D=JSON.parse(localStorage.getItem('wdb'))||{}}catch(e){}
 if(!D.stations){D={
 stations:[{code:'PS-01',name:'محطة مياه بورسعيد الرئيسية',gov:'بورسعيد',type:'مياه شرب',cap:250000,status:'تعمل',comps:'6 طلمبات رفع، 3 مرشحات، مولد 1000 ك.ف'},{code:'SS-07',name:'محطة صرف الإسماعيلية',gov:'الإسماعيلية',type:'صرف صحي',cap:90000,status:'تحت الصيانة',comps:'4 طلمبات غاطسة، شبك، لوحة تحكم'},{code:'PS-12',name:'محطة مياه السويس',gov:'السويس',type:'مياه شرب',cap:140000,status:'تعمل',comps:'5 طلمبات، أحواض ترسيب'}],
 maint:[{st:'محطة مياه بورسعيد الرئيسية',item:'طلمبة رفع 3',kind:'وقائية',date:'2026-12-10',cost:18000,state:'مجدولة'},{st:'محطة صرف الإسماعيلية',item:'لوحة تحكم',kind:'طارئة',date:'2026-11-20',cost:42000,state:'جارية'},{st:'محطة مياه السويس',item:'مرشحات',kind:'دورية',date:'2026-11-05',cost:26500,state:'منتهية'}],
@@ -219,7 +155,7 @@ lab:[{st:'محطة مياه بورسعيد الرئيسية',date:'2026-11-22',p
 perf:[{st:'محطة مياه بورسعيد الرئيسية',mon:'2026-10',des:250000,act:231000},{st:'محطة مياه السويس',mon:'2026-10',des:140000,act:118000},{st:'محطة صرف الإسماعيلية',mon:'2026-10',des:90000,act:61000}],
 proj:[{name:'إحلال طلمبات الرفع',st:'محطة مياه بورسعيد الرئيسية',kind:'إحلال',bud:2500000,due:'2027-03-01',prog:35},{name:'تجديد وحدة الترسيب',st:'محطة مياه السويس',kind:'تجديد',bud:1800000,due:'2027-06-01',prog:10}],
 corr:[{st:'محطة مياه السويس',item:'ارتفاع العكارة',act:'غسيل المرشحات وضبط جرعة الشب',who:'م. أحمد',due:'2026-12-01',prog:60},{st:'محطة صرف الإسماعيلية',item:'انخفاض الأداء',act:'استبدال طلمبة غاطسة',who:'م. محمود',due:'2026-12-15',prog:25}],waterstations:[],wateractual:[]}}
-Object.keys(T).forEach(function(k){if(!Array.isArray(D[k]))D[k]=[]});if(!D.waterstations)D.waterstations=[];if(!D.wateractual)D.wateractual=[];if(!D.consumption)D.consumption=[];if(!D.networks)D.networks=[];if(!D.loss)D.loss=[];if(!D.industrial)D.industrial=[{code:'IND-01',source:'خط الإنتاج الغذائي',industry:'غذائي',gov:'الإسماعيلية',shift:'صباحية',mode:'مستمر',flow:850,batch:'',ph:7.2,temp:31,ec:2450,tds:1580,codIn:1250,codOut:95,bod:420,tss:310,tkn:48,nh3:22,no3:8,tp:9,og:65,cr:'',ni:'',cu:'',zn:'',pb:'',cn:'',phenol:'',sulfide:'',chloride:380,sulfate:220,aox:'',turb:85,color:'رمادي فاتح',do:2.1,tech:'حمأة منشطة',unit:'حوض التهوية A',hrt:9,air:2.1,chem:'بوليمر',dose:4,poly:18,tmp:'',flux:'',ras:75,sludge:310,removal:'',energy:0.42,chemCost:2100,sludgeCost:1800,totalCost:'',limit:100,comp:'مطابق',sampleDate:'2026-12-15',outlet:'مخرج المحطة',receiver:'جهة الصرف الرئيسية',problem:'ارتفاع COD بالداخل خلال وردية الذروة',action:'رفع التهوية وضبط جرعة البوليمر',decisionDate:'2026-12-15',owner:'م. أحمد',result:'انخفاض COD الخارج إلى 95 mg/L',saving:6,notes:'مراجعة أسبوعية'},{code:'IND-02',source:'خط الغسيل والصباغة',industry:'نسيج',gov:'بورسعيد',shift:'مسائية',mode:'دفعات',flow:420,batch:60,ph:9.4,temp:38,ec:4100,tds:2860,codIn:1850,codOut:180,bod:610,tss:420,tkn:35,nh3:14,no3:5,tp:4,og:110,cr:0.8,ni:'',cu:0.4,zn:1.2,pb:'',cn:'',phenol:'',sulfide:3,chloride:620,sulfate:340,aox:1.8,turb:160,color:'أزرق داكن',do:1.4,tech:'كيميائي + أغشية',unit:'خط المعالجة B',hrt:12,air:1.4,chem:'شبة',dose:85,poly:9,tmp:0.8,flux:14,ras:60,sludge:190,removal:'',energy:0.68,chemCost:3400,sludgeCost:1250,totalCost:'',limit:100,comp:'غير مطابق',sampleDate:'2026-12-16',outlet:'نقطة التصريف B',receiver:'شبكة الصرف الصناعي',problem:'تجاوز COD وAOX بعد دفعة الصباغة',action:'فصل الدفعة وإعادة معالجة قبل التصريف',decisionDate:'2026-12-16',owner:'م. منى',result:'إعادة تشغيل الدفعة تحت المتابعة',saving:'',notes:'منع الخلط مع الخط الغذائي'}];
+if(!D.waterstations)D.waterstations=[];if(!D.wateractual)D.wateractual=[];if(!D.consumption)D.consumption=[];if(!D.networks)D.networks=[];if(!D.loss)D.loss=[];
 function ensureConsumptionNumbers(rows){var max=rows.reduce(function(m,r){return Math.max(m,+r.no||0)},0),seen={};rows.forEach(function(r){var n=+r.no;if(!Number.isFinite(n)||n<1||seen[n]){do{n=++max}while(seen[n])}r.no=n;seen[n]=true;max=Math.max(max,n)})}
 function ensureNetworkNumbers(rows){var max=rows.reduce(function(m,r){return Math.max(m,+r.no||0)},0),seen={};rows.forEach(function(r){var n=+r.no;if(!Number.isFinite(n)||n<1||seen[n]){do{n=++max}while(seen[n])}r.no=n;seen[n]=true;max=Math.max(max,n)})}
 function ensureLossNumbers(rows){var max=rows.reduce(function(m,r){return Math.max(m,+r.no||0)},0),seen={};rows.forEach(function(r){var n=+r.no;if(!Number.isFinite(n)||n<1||seen[n]){do{n=++max}while(seen[n])}r.no=n;seen[n]=true;max=Math.max(max,n)})}
@@ -245,12 +181,12 @@ migrateDateValues();
 var $=function(s){return document.querySelector(s)};
 function names(){return D.stations.map(function(s){return s.name})}
 function opts(c){return c[3]===ST?names():c[3]}
-function der(t,r){if(t=='loss'){var complete=r.inputM3!==''&&r.inputM3!=null&&r.measuredM3!==''&&r.measuredM3!=null,input=+r.inputM3||0,measured=+r.measuredM3||0;r.lossM3=complete?input-measured:'';r.lossPct=complete&&input>0?(input-measured)/input*100:''}if(t=='networks')r.valvesTotal=['gateValves','butterflyValves','airValves','washoutValves','checkValves','pressureValves','otherValves'].reduce(function(a,k){return a+(+r[k]||0)},0);if(t=='lab')r.res=(+r.v>=+r.min&&+r.v<=+r.max)?'مطابق':'غير مطابق';if(t=='perf')r.ratio=(+r.des)?Math.round(r.act/r.des*100):0;if(t=='coll')r.ratio=(+r.bill)?Math.round(r.col/r.bill*100):0;if(t=='industrial'){r.removal=(+r.codIn>0&&r.codOut!==''&&r.codOut!=null)?Math.round(((+r.codIn-+r.codOut)/+r.codIn)*1000)/10:'';r.totalCost=(+r.chemCost||0)+(+r.sludgeCost||0);if((!r.comp||r.comp==='')&&r.codOut!==''&&r.codOut!=null&&r.limit!==''&&r.limit!=null)r.comp=(+r.codOut<=+r.limit)?'مطابق':'غير مطابق'}if(t=='comps'&&r.sp)r.spx=(SP[r.kind]||SP['أخرى']).filter(function(f){return r.sp[f[0]]}).map(function(f){return f[1]+': '+r.sp[f[0]]}).join(' | ');return r}
-function fmt(c,v,r){if((c[0]==='status'||c[1]==='الحالة')&&v){var statusClass=(v==='تعمل'||v==='جيدة'||v==='ممتازة'||v==='منتهية')?'gn':(v==='لا تعمل'||v==='متوقفة'||v==='خارج الخدمة'||v==='عطلان'||v==='سيئة'||v==='يحتاج إحلال')?'rd':pc(v);return '<span class="pl '+statusClass+'">'+esc(v)+'</span>'}if(['cond','state','status'].indexOf(c[0])>=0&&v)return '<span class="pl '+pc(v)+'">'+esc(v)+'</span>';if(c[2]=='p')return '<div class="bar"><i style="width:'+(+v||0)+'%"></i><s>'+(+v||0)+'%</s></div>';if(c[0]=='res')return '<span class="'+(v=='مطابق'?'ok':'no')+'">'+v+'</span>';if(c[0]=='comp')return v?'<span class="pl '+(v==='مطابق'?'gn':v==='غير مطابق'?'rd':'or')+'">'+esc(v)+'</span>':'';if(c[0]=='removal')return v==null||v===''?'':v+'%';if(c[0]=='totalCost')return v==null||v===''?'':Number(v).toLocaleString('en-US')+' ج';if(c[0]=='ratio')return '<span class="'+(v>=85?'ok':'no')+'">'+v+'%</span>';if(c[0]=='lossPct')return v==null||v===''?'':Number(v).toFixed(1)+'%';if(c[0]=='lossM3')return v==null||v===''?'':Number(v).toLocaleString('en-US');if(c[2]=='n'&&v!==''&&v!=null)return Number(v).toLocaleString('en-US');return v==null?'':String(v).replace(/</g,'&lt;')}
-var IC={industrial:'🏭',quarterly:'📅',waterstations:'💧',consumption:'⚡',networks:'🛣️',loss:'💧',analytics:'📊',dash:'🏠',stations:'🏭',comps:'⚙️',maint:'🛠️',parts:'🔩',lab:'🧪',perf:'📈',proj:'🏗️',hr:'👥',fin:'💰',coll:'🧾',equip:'🚜',cars:'🚚',corr:'✅',media:'🖼️'};var tabs=[['dash','لوحة التحكم']].concat(Object.keys(T).map(function(k){return [k,T[k].t]})).concat([['analytics','التحليل والتقارير'],['quarterly','الطاقة الفعلية ربع سنوي'],['media','الصور والفيديو']]);
+function der(t,r){if(t=='loss'){var complete=r.inputM3!==''&&r.inputM3!=null&&r.measuredM3!==''&&r.measuredM3!=null,input=+r.inputM3||0,measured=+r.measuredM3||0;r.lossM3=complete?input-measured:'';r.lossPct=complete&&input>0?(input-measured)/input*100:''}if(t=='networks')r.valvesTotal=['gateValves','butterflyValves','airValves','washoutValves','checkValves','pressureValves','otherValves'].reduce(function(a,k){return a+(+r[k]||0)},0);if(t=='lab')r.res=(+r.v>=+r.min&&+r.v<=+r.max)?'مطابق':'غير مطابق';if(t=='perf')r.ratio=(+r.des)?Math.round(r.act/r.des*100):0;if(t=='coll')r.ratio=(+r.bill)?Math.round(r.col/r.bill*100):0;if(t=='comps'&&r.sp)r.spx=(SP[r.kind]||SP['أخرى']).filter(function(f){return r.sp[f[0]]}).map(function(f){return f[1]+': '+r.sp[f[0]]}).join(' | ');return r}
+function fmt(c,v,r){if((c[0]==='status'||c[1]==='الحالة')&&v){var statusClass=(v==='تعمل'||v==='جيدة'||v==='ممتازة'||v==='منتهية')?'gn':(v==='لا تعمل'||v==='متوقفة'||v==='خارج الخدمة'||v==='عطلان'||v==='سيئة'||v==='يحتاج إحلال')?'rd':pc(v);return '<span class="pl '+statusClass+'">'+esc(v)+'</span>'}if(['cond','state','status'].indexOf(c[0])>=0&&v)return '<span class="pl '+pc(v)+'">'+esc(v)+'</span>';if(c[2]=='p')return '<div class="bar"><i style="width:'+(+v||0)+'%"></i><s>'+(+v||0)+'%</s></div>';if(c[0]=='res')return '<span class="'+(v=='مطابق'?'ok':'no')+'">'+v+'</span>';if(c[0]=='ratio')return '<span class="'+(v>=85?'ok':'no')+'">'+v+'%</span>';if(c[0]=='lossPct')return v==null||v===''?'':Number(v).toFixed(1)+'%';if(c[0]=='lossM3')return v==null||v===''?'':Number(v).toLocaleString('en-US');if(c[2]=='n'&&v!==''&&v!=null)return Number(v).toLocaleString('en-US');return v==null?'':String(v).replace(/</g,'&lt;')}
+var IC={quarterly:'📅',waterstations:'💧',consumption:'⚡',networks:'🛣️',loss:'💧',analytics:'📊',dash:'🏠',stations:'🏭',comps:'⚙️',maint:'🛠️',parts:'🔩',lab:'🧪',perf:'📈',proj:'🏗️',hr:'👥',fin:'💰',coll:'🧾',equip:'🚜',cars:'🚚',corr:'✅',media:'🖼️'};var tabs=[['dash','لوحة التحكم']].concat(Object.keys(T).map(function(k){return [k,T[k].t]})).concat([['analytics','التحليل والتقارير'],['quarterly','الطاقة الفعلية ربع سنوي'],['media','الصور والفيديو']]);
 function nav(){$('#nav').innerHTML=tabs.map(function(t){return '<button class="'+(t[0]==cur?'on':'')+'" onclick="go(\''+t[0]+'\')">'+(IC[t[0]]||'')+' '+t[1]+'</button>'}).join('')}
 function go(k){hideRowContextMenu();cur=k;F={q:'',s:'',field:''};SEL={};selModeSet(false);nav();draw()}
-function draw(){CH.forEach(function(c){try{c.destroy()}catch(e){}});CH=[];if(cur=='dash')dash();else if(cur=='media')media();else if(cur=='quarterly')quarterly();else if(cur=='analytics')analytics();else tbl()}
+function draw(){CH.forEach(function(c){c.destroy()});CH=[];if(cur=='dash')dash();else if(cur=='media')media();else if(cur=='quarterly')quarterly();else if(cur=='analytics')analytics();else tbl()}
 function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 function normalizeSearchText(v){return String(v==null?'':v).normalize('NFKC').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))}).replace(/[۰-۹]/g,function(d){return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))}).replace(/\s+/g,' ').trim()}
 function searchTokens(q){return normalizeSearchText(q).split(/\s+/).filter(Boolean)}
@@ -265,7 +201,7 @@ function enteredWaterValue(sid,y,m){var v=waterValue(sid,y,m);return v!==''&&v!=
 function quarterAverages(sid,y){var row=document.querySelector('[data-avg="'+sid+'"]');if(!row)return;for(var q=0;q<4;q++){var vals=[1,2,3].map(function(j){return q*3+j}).filter(function(m){return enteredWaterValue(sid,y,m)}).map(function(m){return +waterValue(sid,y,m)});var cell=row.querySelector('[data-q="'+q+'"]');if(cell)cell.textContent=vals.length?Math.round(vals.reduce(function(a,b){return a+b},0)/vals.length).toLocaleString('en-US'):'—'}var all=Array.from({length:12},function(_,i){return i+1}).filter(function(m){return enteredWaterValue(sid,y,m)}).map(function(m){return +waterValue(sid,y,m)});var annual=row.querySelector('[data-annual]');if(annual)annual.textContent=all.length?Math.round(all.reduce(function(a,b){return a+b},0)/all.length).toLocaleString('en-US'):'—'}
 function quarterly(){
   ensureWaterIds();var years=Array.from(new Set([new Date().getFullYear()].concat(D.wateractual.map(function(r){return +r.year}).filter(Boolean)))).sort(function(a,b){return b-a});if(years.indexOf(+QYEAR)<0)years.push(+QYEAR);
-  var h='<div class="card"><div class="tb"><b>الطاقة الفعلية – عرض شهري وربع سنوي</b><button class="b" onclick="go(\'waterstations\');setTimeout(function(){edit(-1)},50)">+ إضافة محطة</button><input id="wq" type="search" placeholder="بحث شامل في بيانات المحطة والشهور…" oninput="quarterBody()"><span id="qCount" class="hint"></span><label>السنة</label><select id="qy" onchange="QYEAR=+this.value;quarterBody()">'+years.map(function(y){return '<option value="'+y+'"'+(+y===+QYEAR?' selected':'')+'>'+y+'</option>'}).join('')+'</select><button class="b o" onclick="addWaterYear()">＋ سنة</button><button class="b g" onclick="$(\'#qimp\').click()">استيراد Excel</button><button id="quarterExportBtn" class="b o" onclick="exportQuarter()">تصدير Excel</button><input id="qimp" type="file" accept=".xlsx,.xls,.csv" hidden onchange="importQuarter(this)"></div><div class="hint">أدخل الطاقة الفعلية لكل شهر بوحدة م³/ساعة. متوسط الربع والسنة يُحسب من الشهور المدخلة فقط؛ الخانات الفارغة لا تدخل في المتوسط.</div><div id="qbody"></div></div>';$('#main').innerHTML=h;quarterBody()
+  var h='<div class="card"><div class="tb"><b>الطاقة الفعلية – عرض شهري وربع سنوي</b><input id="wq" type="search" placeholder="بحث شامل في بيانات المحطة والشهور…" oninput="quarterBody()"><span id="qCount" class="hint"></span><label>السنة</label><select id="qy" onchange="QYEAR=+this.value;quarterBody()">'+years.map(function(y){return '<option value="'+y+'"'+(+y===+QYEAR?' selected':'')+'>'+y+'</option>'}).join('')+'</select><button class="b o" onclick="addWaterYear()">＋ سنة</button><button class="b g" onclick="$(\'#qimp\').click()">استيراد Excel</button><button id="quarterExportBtn" class="b o" onclick="exportQuarter()">تصدير Excel</button><input id="qimp" type="file" accept=".xlsx,.xls,.csv" hidden onchange="importQuarter(this)"></div><div class="hint">أدخل الطاقة الفعلية لكل شهر بوحدة م³/ساعة. متوسط الربع والسنة يُحسب من الشهور المدخلة فقط؛ الخانات الفارغة لا تدخل في المتوسط.</div><div id="qbody"></div></div>';$('#main').innerHTML=h;quarterBody()
 }
 function addWaterYear(){var y=prompt('أدخل السنة المطلوب عرضها (مثال: 2027)',String(QYEAR));if(y&&/^\d{4}$/.test(y)){QYEAR=+y;quarterly()}}
 function quarterBody(){var box=$('#qbody');if(!box)return;var q=$('#wq').value,y=+$('#qy').value,sts=filteredQuarterStations(y,q);var qc=$('#qCount');if(qc)qc.textContent='النتائج: '+sts.length+' من '+D.waterstations.length;var qeb=$('#quarterExportBtn');if(qeb)qeb.textContent=searchTokens(q).length?'تصدير النتائج Excel':'تصدير Excel';var meta=[['no','م'],['region','المنطقة'],['name','اسم المحطة'],['center','المركز'],['district','الحي'],['service','نطاق الخدمة'],['startDate','تاريخ بدء الدخول'],['operator','جهة التشغيل'],['design','الطاقة التصميمية (م³/ساعة)'],['source','مصدر المأخذ أو المصرف'],['method','طريقة قياس التصرف']];
@@ -292,9 +228,9 @@ CH.push(new Chart($('#c2'),{type:'doughnut',data:{labels:['مطابق','غير �
 CH.push(new Chart($('#c3'),{type:'bar',data:{labels:P.map(function(r){return r.st}),datasets:[{label:'نسبة الأداء %',data:P.map(function(r){return r.ratio}),backgroundColor:col[1]}]},options:{indexAxis:'y',plugins:{title:{display:true,text:'نسبة الأداء الفعلي/التصميمي'}}}}));CH.push(new Chart($('#c4'),{type:'polarArea',data:{labels:CAT,datasets:[{data:CAT.map(function(c){return D.comps.filter(function(r){return r.cat==c}).length}),backgroundColor:col.concat('#64748b')}]},options:{plugins:{title:{display:true,text:'مكونات المحطات حسب التخصص'}}}}))}
 function tbl(){
 var d=T[cur],rows=D[cur],cols=d.c,sc=cols.filter(function(c){return c[2]=='s'})[0],h='';
-h+='<div class="card"><div class="tb data-toolbar"><b>'+d.t+'</b><button class="b" onclick="edit(-1)">+ إضافة</button><select id="searchField" aria-label="اختيار عمود البحث" title="اختيار عمود البحث" onchange="F.field=this.value;renderTableRows()"><option value="">بحث في جميع الأعمدة</option>'+cols.map(function(c){return '<option value="'+esc(c[0])+'"'+(F.field===c[0]?' selected':'')+'>'+esc(c[1])+'</option>'}).join('')+'</select><input id="q" type="search" placeholder="بحث شامل في جميع الحقول… (يمكن كتابة عدة كلمات)" value="'+esc(F.q)+'" oninput="F.q=this.value;renderTableRows()"><span id="resultCount" class="hint"></span>';
+h+='<div class="card"><div class="tb data-toolbar"><b>'+d.t+'</b><select id="searchField" aria-label="اختيار عمود البحث" title="اختيار عمود البحث" onchange="F.field=this.value;renderTableRows()"><option value="">بحث في جميع الأعمدة</option>'+cols.map(function(c){return '<option value="'+esc(c[0])+'"'+(F.field===c[0]?' selected':'')+'>'+esc(c[1])+'</option>'}).join('')+'</select><input id="q" type="search" placeholder="بحث شامل في جميع الحقول… (يمكن كتابة عدة كلمات)" value="'+esc(F.q)+'" oninput="F.q=this.value;renderTableRows()"><span id="resultCount" class="hint"></span>';
 if(sc)h+='<select onchange="F.s=this.value;renderTableRows()"><option value="">الكل ('+sc[1]+')</option>'+opts(sc).map(function(o){return '<option'+(F.s==o?' selected':'')+'>'+o+'</option>'}).join('')+'</select>';
-h+='<button class="b g" onclick="$(\'#imp\').click()">استيراد Excel</button><button id="exportBtn" class="b o" onclick="exp()">تصدير Excel</button>'+(cur==='networks'||cur==='consumption'?'<button class="b o" onclick="exportMonthlyReport()">تقرير شهري مستقل Excel</button>':'')+'<button id="deleteSelectedBtn" class="b r" onclick="deleteSelected()" disabled>حذف المحدد (0)</button><button class="b r" onclick="deleteAll()">حذف الكل</button><button id="undoDeleteBtn" class="b o" onclick="undoDelete()" hidden>استعادة آخر حذف</button><span id="selCount">المحدد: 0</span><input id="imp" type="file" accept=".xlsx,.xls,.csv" hidden onchange="imp(this)"></div>'+(cur==='consumption'?'<p class="hint">سجّل صفًا مستقلًا لكل منطقة وشهر. نوع الكلور: سائل أو بودرة أو غاز، والترقيم «م» تلقائي.</p>':cur==='loss'?'<p class="hint">أدخل حجم المياه الداخلة وحجم المياه المقاسة/المسلّمة للمنطقة في الشهر نفسه؛ يُحسب الفرق والنسبة تلقائيًا. لا يُحسب الفاقد دون قراءات فعلية.</p>':cur==='networks'?'<p class="hint">سجّل كل خط أو قطاع في صف مستقل، وتُطابق البيانات بالمنطقة واسم الشبكة والقطاع عند توفرها، وإلا بكود GIS. إجمالي المحابس يُحسب تلقائيًا من أعداد أنواعها.</p>':'')+(cur==='industrial'?'<p class="hint">سجّل صفًا لكل خط إنتاج أو نقطة تصريف. تُحسب كفاءة إزالة COD والتكلفة الكلية تلقائيًا، وتُقارن حالة الامتثال بحد التصريف المدخل. استخدم حقول المشكلة والقرار والنتيجة لبناء سجل قرارات قابل للمراجعة.</p>':'')+'<div class="sc"><table><thead><tr><th><input id="selectAll" type="checkbox" aria-label="تحديد كل البنود المعروضة" title="تحديد الكل المعروض" onchange="toggleSelectAll(this.checked)"></th><th>م</th>'+cols.map(function(c){return '<th>'+c[1]+'</th>'}).join('')+'<th>الإجراءات</th></tr></thead><tbody id="tb"></tbody></table></div></div>';
+h+='<button class="b" onclick="edit(-1)">+ إضافة</button><button class="b g" onclick="$(\'#imp\').click()">استيراد Excel</button><button id="exportBtn" class="b o" onclick="exp()">تصدير Excel</button>'+(cur==='networks'||cur==='consumption'?'<button class="b o" onclick="exportMonthlyReport()">تقرير شهري مستقل Excel</button>':'')+'<button id="deleteSelectedBtn" class="b r" onclick="deleteSelected()" disabled>حذف المحدد (0)</button><button class="b r" onclick="deleteAll()">حذف الكل</button><button id="undoDeleteBtn" class="b o" onclick="undoDelete()" hidden>استعادة آخر حذف</button><span id="selCount">المحدد: 0</span><input id="imp" type="file" accept=".xlsx,.xls,.csv" hidden onchange="imp(this)"></div>'+(cur==='consumption'?'<p class="hint">سجّل صفًا مستقلًا لكل منطقة وشهر. نوع الكلور: سائل أو بودرة أو غاز، والترقيم «م» تلقائي.</p>':cur==='loss'?'<p class="hint">أدخل حجم المياه الداخلة وحجم المياه المقاسة/المسلّمة للمنطقة في الشهر نفسه؛ يُحسب الفرق والنسبة تلقائيًا. لا يُحسب الفاقد دون قراءات فعلية.</p>':cur==='networks'?'<p class="hint">سجّل كل خط أو قطاع في صف مستقل، وتُطابق البيانات بالمنطقة واسم الشبكة والقطاع عند توفرها، وإلا بكود GIS. إجمالي المحابس يُحسب تلقائيًا من أعداد أنواعها.</p>':'')+'<div class="sc"><table><thead><tr><th><input id="selectAll" type="checkbox" aria-label="تحديد كل البنود المعروضة" title="تحديد الكل المعروض" onchange="toggleSelectAll(this.checked)"></th><th>م</th>'+cols.map(function(c){return '<th>'+c[1]+'</th>'}).join('')+'<th>الإجراءات</th></tr></thead><tbody id="tb"></tbody></table></div></div>';
 $('#main').innerHTML=h;renderTableRows()}
 function renderTableRows(){
 var cols=T[cur].c,sc=cols.filter(function(c){return c[2]=='s'})[0],h='';VISIBLE_ROWS=[];
@@ -455,21 +391,17 @@ nav=function(){
 var originalGo=go;
 go=function(k){
  if(!authCanOpen(k)&&!(AUTH_ROLE==='manager'&&k==='access'))return;
- try{hideRowContextMenu();clearTimeout(LP_T);LP_T=0;ROW_DRAG=null;SKIP_ROW_CLICK=false;LP_FIRED=false;if(document.body)document.body.classList.remove('row-selecting');var dg=$('#dlg');if(dg&&dg.open)dg.close();SEL={};selModeSet(false)}catch(e){console.error(e)}
- cur=k;F={q:'',s:'',field:''};
- try{nav()}catch(e){console.error(e)}
- draw();
- window.scrollTo(0,0);
+ cur=k;F={q:'',s:''};nav();draw();
 };
 var originalDraw=draw;
-draw=function(){if(cur==='access'){if(AUTH_ROLE==='manager')accessPanel();else go(AUTH_TAB);return}if(!authCanOpen(cur)){if(AUTH_ROLE==='manager')cur='dash';else cur=AUTH_TAB;nav()}try{originalDraw()}catch(err){console.error('draw error:',err);CH=[];var mn=$('#main');if(mn)mn.innerHTML='<div class="card"><b>تعذر عرض هذا التبويب</b><p class="hint">'+esc(err&&err.message?err.message:String(err))+'</p><p class="hint">يمكنك الانتقال إلى أي تبويب آخر من القائمة.</p></div>'}};
+draw=function(){if(cur==='access'){if(AUTH_ROLE==='manager')accessPanel();else go(AUTH_TAB);return}if(!authCanOpen(cur)){if(AUTH_ROLE==='manager')cur='dash';else cur=AUTH_TAB;nav()}originalDraw()};
 function authInit(){try{ml(function(){try{authLoad();setLogo();if(!AUTH||!AUTH.manager)authSetup();else authLoginScreen()}catch(e){console.error(e);authScreen('<div class="auth-box"><h2>تعذر تهيئة البرنامج</h2><p>أعد فتح الملف وتأكد من السماح للتطبيق بحفظ البيانات.</p><p class="auth-note">'+esc(e&&e.message?e.message:String(e))+'</p></div>')}})}catch(e){console.error(e);authSetup()}}
 
 (function installStickyTableHead(){
  var box=document.createElement('div');
  box.id='stickyTableHead';
  box.setAttribute('aria-label','عناوين أعمدة الجدول المثبتة');
- box.style.cssText='pointer-events:none;display:none;position:fixed;overflow:hidden;z-index:8;background:#111a30;border-bottom:1px solid var(--bd);box-shadow:0 4px 12px #0008;';
+ box.style.cssText='display:none;position:fixed;overflow:hidden;z-index:8;background:#111a30;border-bottom:1px solid var(--bd);box-shadow:0 4px 12px #0008;';
  document.body.appendChild(box);
  var activeTable=null,needsBuild=true,frame=0;
  function schedule(rebuild){if(rebuild)needsBuild=true;if(!frame)frame=requestAnimationFrame(update)}
@@ -546,7 +478,7 @@ function authInit(){try{ml(function(){try{authLoad();setLogo();if(!AUTH||!AUTH.m
     if(d.wdb!=null)localStorage.setItem('wdb',d.wdb);
     if(d.auth!=null)localStorage.setItem(AK,d.auth);
     if(d.logo!=null)localStorage.setItem('wlogo',d.logo);
-    var nd=JSON.parse(d.wdb),na=JSON.parse(d.auth);if(!nd||typeof nd!=='object'||!nd.stations||!na||!na.manager)return;Object.keys(T).forEach(function(k){if(!Array.isArray(nd[k]))nd[k]=[]});if(!Array.isArray(nd.wateractual))nd.wateractual=[];D=nd;AUTH=na;SEL={};last=snap();
+    D=JSON.parse(d.wdb);AUTH=JSON.parse(d.auth);SEL={};last=snap();
     if(AUTH_ROLE==='user'&&!AUTH.tabs[AUTH_TAB]){authLogout();return}
     draw();st('🔄 تم تحديث البيانات','#22d3ee');
    }catch(e){console.error(e)}
@@ -579,7 +511,7 @@ var SYNC_URL='https://script.google.com/macros/s/AKfycbyxgqyH6ncZkgkQx_LMtE4Tj97
   if(!j||!j.ok)throw 0;
   if(j.data){
    try{
-    if(j.data.wdb!=null&&j.data.wdb!=='null'&&j.data.wdb!=='')localStorage.setItem('wdb',j.data.wdb);
+    if(j.data.wdb!=null)localStorage.setItem('wdb',j.data.wdb);
     if(j.data.auth!=null)localStorage.setItem('wdb_access_v1',j.data.auth);
     if(j.data.logo!=null)localStorage.setItem('wlogo',j.data.logo);
    }catch(e){}
