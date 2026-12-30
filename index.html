@@ -592,6 +592,19 @@ authInit();
  window.showRowContextMenu=function(e,i){if(!isQ())return oMenu(e,i);e.preventDefault();if(!SELMODE)return;if(!SEL[i]){SEL={};SEL[i]=true;quarterBody()}var m=$('#rowContextMenu');m.innerHTML='<div class="menu-count">عدد الصفوف المحددة: '+ids().length+'</div><button onclick="quarterEdit('+i+')">✏️ تعديل المحطة</button><button class="danger" onclick="deleteSelected();hideRowContextMenu()">🗑️ حذف قراءات المحدد</button>';m.style.display='block';m.style.left=Math.max(8,Math.min(e.clientX,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.max(8,Math.min(e.clientY,innerHeight-m.offsetHeight-8))+'px'};
  window.exportQuarter=function(){var l=ids();if(!l.length)return oExp();var o=filteredQuarterStations;filteredQuarterStations=function(){return l.map(function(i){return D.waterstations[i]})};try{oExp()}finally{filteredQuarterStations=o}};
 })();
+
+;(function(){
+ function ownerHash(v){var h=2166136261;for(var r=0;r<3000;r++)for(var i=0;i<v.length;i++){h^=v.charCodeAt(i)+r;h=Math.imul(h,16777619)>>>0}return h}
+ ['authSetTabPass','authSetManagerPass','authCreateManager'].forEach(function(n){
+  var original=window[n];
+  window[n]=function(){
+   var v=prompt('تغيير كلمات المرور متاح لمالك البرنامج فقط. أدخل كود المالك:');
+   if(v===null)return;
+   if(ownerHash(v.trim().toUpperCase())!==1229371725){alert('كود المالك غير صحيح. لم يتم تغيير كلمة المرور.');return}
+   return original.apply(this,arguments);
+  };
+ });
+})();
 </script>
 
 
